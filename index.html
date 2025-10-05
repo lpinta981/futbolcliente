@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚽ Alineación Táctica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- Mini Sidebar -->
+    <div class="mini-sidebar">
+        <button id="toggle-players" class="toggle-btn" title="Gestión de Jugadores">
+            <i class="fas fa-user-plus"></i>
+        </button>
+        <button id="toggle-match" class="toggle-btn toggle-match" title="Información del Partido">
+            <i class="fas fa-flag"></i>
+        </button>
+        <button id="toggle-sponsors" class="toggle-btn toggle-sponsors" title="Patrocinadores">
+            <i class="fas fa-handshake"></i>
+        </button>
+    </div>
+
+    <div class="container" id="main-container">
+        <!-- SIDEBAR: PLAYERS -->
+        <div class="left-panel" id="players-panel">
+            <div class="panel-header">
+                <div class="header-icon"><i class="fas fa-users"></i></div>
+                <h2>Gestión de Plantilla</h2>
+            </div>
+            
+            <form id="player-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="player-name">
+                            <i class="fas fa-user label-icon"></i>
+                            Nombre del Jugador
+                        </label>
+                        <input type="text" id="player-name" placeholder="Ej: Lionel Messi" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="player-number">
+                            <i class="fas fa-hashtag label-icon"></i>
+                            Número
+                        </label>
+                        <input type="number" id="player-number" placeholder="1-99" min="1" max="99" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="player-age">
+                            <i class="fas fa-calendar-alt label-icon"></i>
+                            Edad
+                        </label>
+                        <input type="number" id="player-age" placeholder="Edad" min="15" max="50" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="player-position">
+                            <i class="fas fa-map-marker-alt label-icon"></i>
+                            Posición
+                        </label>
+                        <select id="player-position" required>
+                            <option value="POR">Portero</option>
+                            <option value="DEF">Defensa</option>
+                            <option value="MED">Mediocampista</option>
+                            <option value="DEL">Delantero</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="player-favorite-position">
+                            <i class="fas fa-star label-icon"></i>
+                            Posición Favorita
+                        </label>
+                        <input type="text" id="player-favorite-position" placeholder="Ej: Extremo derecho" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="player-goals">
+                            <i class="fas fa-futbol label-icon"></i>
+                            Goles
+                        </label>
+                        <input type="number" id="player-goals" placeholder="0" min="0" value="0" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="player-photo">
+                        <i class="fas fa-camera label-icon"></i>
+                        URL de Fotografía del Jugador
+                    </label>
+                    <input type="url" id="player-photo" placeholder="https://ejemplo.com/foto.jpg" required>
+                    <small style="color: #666; font-size: 12px; margin-top: 4px; display: block;">
+                        Ingresa la URL completa de la imagen (debe comenzar con http:// o https://)
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus btn-icon"></i>
+                    Agregar a la Plantilla
+                </button>
+            </form>
+            
+            <div class="section-divider">
+                <i class="fas fa-chair"></i>
+                <span>Banca de Suplentes</span>
+            </div>
+            
+            <div id="player-list" class="player-bench"></div>
+        </div>
+
+        <!-- SIDEBAR: MATCH INFO -->
+        <div class="side-panel" id="match-panel">
+            <div class="panel-header">
+                <div class="header-icon"><i class="fas fa-trophy"></i></div>
+                <h2>Información del Partido</h2>
+            </div>
+            
+            <form id="match-form">
+                <div class="form-group">
+                    <label for="home-team">
+                        <i class="fas fa-shield-alt label-icon"></i>
+                        Equipo Local
+                    </label>
+                    <input type="text" id="home-team" placeholder="TUPAK RANTINA FC" value="TUPAK RANTINA FC" required>
+                </div>
+
+                <div class="vs-divider">
+                    <span>VS</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="away-team">
+                        <i class="fas fa-shield-alt label-icon"></i>
+                        Equipo Visitante
+                    </label>
+                    <input type="text" id="away-team" placeholder="Nombre del equipo rival" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="match-date">
+                            <i class="fas fa-calendar label-icon"></i>
+                            Fecha
+                        </label>
+                        <input type="date" id="match-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="match-time">
+                            <i class="fas fa-clock label-icon"></i>
+                            Hora
+                        </label>
+                        <input type="time" id="match-time" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="match-location">
+                        <i class="fas fa-map-pin label-icon"></i>
+                        Estadio
+                    </label>
+                    <input type="text" id="match-location" placeholder="Nombre del estadio" required>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save btn-icon"></i>
+                    Guardar Información
+                </button>
+            </form>
+        </div>
+
+        <!-- SIDEBAR: SPONSORS -->
+        <div class="side-panel" id="sponsors-panel">
+            <div class="panel-header">
+                <div class="header-icon"><i class="fas fa-building"></i></div>
+                <h2>Patrocinadores</h2>
+            </div>
+            
+            <form id="sponsor-form">
+                <div class="form-group">
+                    <label for="sponsor-name">
+                        <i class="fas fa-tag label-icon"></i>
+                        Nombre del Patrocinador
+                    </label>
+                    <input type="text" id="sponsor-name" placeholder="Ej: Nike, Adidas" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="sponsor-logo">
+                        <i class="fas fa-image label-icon"></i>
+                        URL del Logo del Patrocinador
+                    </label>
+                    <input type="url" id="sponsor-logo" placeholder="https://ejemplo.com/logo.png" required>
+                    <small style="color: #666; font-size: 12px; margin-top: 4px; display: block;">
+                        Ingresa la URL completa del logo (debe comenzar con http:// o https://)
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="sponsor-info">
+                        <i class="fas fa-info-circle label-icon"></i>
+                        Información Adicional
+                    </label>
+                    <textarea id="sponsor-info" placeholder="Describe el patrocinio, monto, duración, etc." rows="3"></textarea>
+                    <small style="color: #666; font-size: 12px; margin-top: 4px; display: block;">
+                        Opcional: Información sobre el patrocinador
+                    </small>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus btn-icon"></i>
+                    Agregar Patrocinador
+                </button>
+            </form>
+
+            <div class="section-divider">
+                <i class="fas fa-list"></i>
+                <span>Lista de Patrocinadores</span>
+            </div>
+
+            <div id="sponsors-list" class="sponsors-list"></div>
+        </div>
+        
+        <div class="right-panel">
+            <div class="field-header">
+                <h2>
+                    <i class="fas fa-futbol field-icon"></i>
+                    Alineación Táctica
+                </h2>
+                <div class="formation-selector">
+                    <button id="reset-btn" class="reset-btn" title="Resetear partido y campo">
+                        <i class="fas fa-redo-alt"></i> Reset
+                    </button>
+                    <label for="formation"><i class="fas fa-chess"></i> Formación:</label>
+                    <select id="formation">
+                        <option value="4-4-2">4-4-2</option>
+                        <option value="4-3-3">4-3-3</option>
+                        <option value="3-5-2">3-5-2</option>
+                        <option value="4-2-3-1">4-2-3-1</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="match-display" id="match-display">
+                <div class="match-teams">
+                    <div class="team-name" id="display-home-team">TUPAK RANTINA FC</div>
+                    <div class="vs-text">VS</div>
+                    <div class="team-name" id="display-away-team">---</div>
+                </div>
+                <div class="match-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span id="display-match-date">---</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span id="display-match-time">---</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-pin"></i>
+                        <span id="display-match-location">---</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="field-container">
+                <div id="football-field">
+                    <!-- Grass pattern -->
+                    <div class="grass-lines"></div>
+                    
+                    <!-- Field markings -->
+                    <div class="center-line"></div>
+                    <div class="center-circle"></div>
+                    <div class="center-spot"></div>
+                    
+                    <!-- Penalty areas -->
+                    <div class="penalty-area top">
+                        <div class="penalty-arc"></div>
+                    </div>
+                    <div class="penalty-area bottom">
+                        <div class="penalty-arc"></div>
+                    </div>
+                    
+                    <!-- Goal areas -->
+                    <div class="goal-area top"></div>
+                    <div class="goal-area bottom"></div>
+                    
+                    <!-- Goals -->
+                    <div class="goal top"></div>
+                    <div class="goal bottom"></div>
+                    
+                    <!-- Penalty spots -->
+                    <div class="penalty-spot top"></div>
+                    <div class="penalty-spot bottom"></div>
+                    
+                    <!-- Corner arcs -->
+                    <div class="corner-arc top-left"></div>
+                    <div class="corner-arc top-right"></div>
+                    <div class="corner-arc bottom-left"></div>
+                    <div class="corner-arc bottom-right"></div>
+                    
+                    <!-- Player positions will be added here by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sponsors Docker -->
+    <div id="sponsors-docker" class="sponsors-docker"></div>
+
+    <!-- Player Detail Modal -->
+    <div id="player-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" aria-label="Cerrar">&times;</button>
+            <div class="modal-body">
+                <div class="modal-photo">
+                    <img id="modal-player-photo" src="" alt="Player photo">
+                    <div class="modal-number" id="modal-player-number"></div>
+                </div>
+                <div class="modal-info">
+                    <h3 id="modal-player-name"></h3>
+                    <div class="modal-position" id="modal-player-position"></div>
+                    <div class="modal-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="stat-label">Edad</span>
+                            <span class="stat-value" id="modal-player-age"></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-star"></i>
+                            <span class="stat-label">Posición Favorita</span>
+                            <span class="stat-value" id="modal-player-favorite"></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-futbol"></i>
+                            <span class="stat-label">Goles</span>
+                            <span class="stat-value" id="modal-player-goals"></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span class="stat-label">Posición en Campo</span>
+                            <span class="stat-value" id="modal-field-position"></span>
+                        </div>
+                    </div>
+                    <button class="btn-return" id="return-to-bench">
+                        <i class="fas fa-undo"></i>
+                        Devolver a la Banca
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sponsor Detail Modal -->
+    <div id="sponsor-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content sponsor-modal-content">
+            <button class="modal-close" aria-label="Cerrar">&times;</button>
+            <div class="modal-body sponsor-modal-body">
+                <div class="modal-photo sponsor-modal-logo">
+                    <img id="modal-sponsor-logo" src="" alt="Sponsor logo">
+                </div>
+                <div class="modal-info">
+                    <h3 id="modal-sponsor-name"></h3>
+                    <div class="sponsor-modal-info">
+                        <i class="fas fa-info-circle"></i>
+                        <p id="modal-sponsor-description"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Custom Alerts System -->
+    <script src="custom-alerts.js"></script>
+    <!-- Supabase Configuration and API -->
+    <script src="supabase-config.js"></script>
+    <!-- Main Application Script with Supabase Integration -->
+    <script src="script-supabase.js"></script>
+</body>
+</html>
