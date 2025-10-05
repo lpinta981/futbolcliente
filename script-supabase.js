@@ -519,25 +519,30 @@ document.addEventListener('DOMContentLoaded', async () => {
             '¿Estás seguro de resetear el partido? Esto limpiará la información del partido, devolverá todos los jugadores a la banca y ocultará los patrocinadores.',
             async () => {
                 try {
-                    // Obtener partido activo
+                    // PASO 1: Obtener partido activo
                     const partido = await window.supabaseAPI.obtenerPartidoActivo();
                     
-                    if (partido.success && partido.data) {
-                        // Desactivar partido actual
-                        await window.supabaseAPI.actualizarPartido(partido.data.id, { activo: false });
-                    }
-                    
-                    // Devolver todos los jugadores a la banca
+                    // PASO 2: Devolver todos los jugadores a la banca ANTES de desactivar el partido
+                    // Esto asegura que removerJugadorAlineacion funcione correctamente
                     for (const player of players) {
                         if (player.en_campo) {
                             await window.supabaseAPI.removerJugadorAlineacion(player.id);
                         }
                     }
                     
-                    // Ocultar todos los patrocinadores
+                    // PASO 3: Desactivar el partido después de limpiar la alineación
+                    if (partido.success && partido.data) {
+                        await window.supabaseAPI.actualizarPartido(partido.data.id, { activo: false });
+                    }
+                    
+                    // PASO 4: Asegurar que todos los jugadores estén marcados como fuera del campo
+                    // Esto es una medida de seguridad por si algo falló arriba
+                    await window.supabaseAPI.resetearTodosJugadores();
+                    
+                    // PASO 5: Ocultar todos los patrocinadores
                     await window.supabaseAPI.ocultarTodosPatrocinadores();
                     
-                    // Limpiar estado local
+                    // PASO 6: Limpiar estado local
                     fieldPositions = {};
                     currentMatchId = null;
                     matchInfo = {
@@ -549,7 +554,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         formation: '4-4-2'
                     };
                     
-                    // Limpiar campo visual
+                    // PASO 7: Limpiar campo visual
                     const positions = footballField.querySelectorAll('.position');
                     positions.forEach(pos => {
                         const pin = pos.querySelector('.player-pin');
@@ -557,14 +562,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                         pos.classList.remove('occupied');
                     });
                     
-                    // Recargar datos
+                    // PASO 8: Recargar datos frescos de la base de datos
                     await loadPlayersFromDB();
                     await loadSponsorsFromDB();
                     updatePlayerCards();
                     updateSponsorsDocker();
                     displayMatchInfo();
                     
-                    // Limpiar formulario
+                    // PASO 9: Limpiar formulario
                     matchForm.reset();
                     formationSelect.value = '4-4-2';
                     

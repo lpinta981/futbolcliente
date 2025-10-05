@@ -88,6 +88,26 @@ async function eliminarJugador(id) {
     }
 }
 
+// Resetear todos los jugadores (devolver a la banca)
+async function resetearTodosJugadores() {
+    try {
+        const { data, error } = await supabase
+            .from('jugadores')
+            .update({ 
+                en_campo: false, 
+                posicion_campo: null 
+            })
+            .eq('en_campo', true)
+            .select();
+        
+        if (error) throw error;
+        return { success: true, data };
+    } catch (error) {
+        console.error('Error reseteando jugadores:', error);
+        return { success: false, error: error.message };
+    }
+}
+
 // ============================================================
 // FUNCIONES DE API PARA PATROCINADORES
 // ============================================================
@@ -442,6 +462,7 @@ window.supabaseAPI = {
     agregarJugador,
     actualizarJugador,
     eliminarJugador,
+    resetearTodosJugadores,
     
     // Patrocinadores
     obtenerPatrocinadores,
